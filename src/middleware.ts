@@ -3,7 +3,8 @@ import { createServerClient } from "@supabase/ssr";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isEmailAllowed } from "@/lib/security/auth-guard";
 
-const PUBLIC_PATHS = ["/login", "/auth/callback", "/manifest.webmanifest", "/sw.js", "/icons"];
+const ONE_YEAR_SEC = 60 * 60 * 24 * 365;
+const STATIC_PUBLIC_PATHS = ["/auth/callback", "/manifest.webmanifest", "/sw.js", "/icons"];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -11,16 +12,16 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api/") ||
-    PUBLIC_PATHS.some((p) => pathname.startsWith(p))
+    STATIC_PUBLIC_PATHS.some((p) => pathname.startsWith(p))
   ) {
     return NextResponse.next();
   }
 
-  // Supabase未設定時（ローカル検証モード等）はアプリ側の案内・プレビューへ通す
   if (!isSupabaseConfigured()) {
     return NextResponse.next();
   }
 
+  const isHttps = request.nextUrl.protocol === "https:";
   let response = NextResponse.next({
     request: { headers: request.headers },
   });
@@ -38,9 +39,17 @@ export async function middleware(request: NextRequest) {
         ) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
           response = NextResponse.next({ request: { headers: request.headers } });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
+          cookiesToSet.forEach(({ name, value, options }) => {
+            const rawMaxAge = options?.maxAge;
+            const isDelete = rawMaxAge === 0 || value === "";
+            response.cookies.set(name, value, {
+              ...options,
+              path: "/",
+              sameSite: "lax",
+              secure: isHttps,
+              maxAge: isDelete ? 0 : ONE_YEAR_SEC,
+            });
+          });
         },
       },
     }
@@ -49,6 +58,17 @@ export async function middleware(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // すでにログイン済みなら /login を開いても自動的にホームへ遷移（毎回ログイン画面が出ない）
+  if (pathname === "/login") {
+    if (user && isEmailAllowed(user.email)) {
+      const homeUrl = request.nextUrl.clone();
+      homeUrl.pathname = "/";
+      homeUrl.search = "";
+      return NextResponse.redirect(homeUrl);
+    }
+    return response;
+  }
 
   if (!user) {
     const loginUrl = request.nextUrl.clone();

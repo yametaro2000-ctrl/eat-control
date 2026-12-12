@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { Compass, ShieldCheck, AlertCircle, LogIn } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button } from "@/components/ui/primitives";
@@ -16,6 +16,18 @@ function LoginInner() {
   const errorCode = searchParams.get("error");
   const supabaseReady = isSupabaseConfigured();
   const previewAllowed = isLocalPreviewAllowed();
+
+  // セッションが残っている場合は自動でホーム画面へ遷移
+  useEffect(() => {
+    if (!supabaseReady || errorCode) return;
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        router.replace("/");
+      }
+    });
+  }, [supabaseReady, errorCode, router]);
 
   const handleGoogleLogin = async () => {
     setErrorMsg(null);
