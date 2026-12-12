@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    /* メインカラー：落ち着いたグリーン */
+    --primary: 152 57% 36%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 25% 94%;
+    --secondary-foreground: 222 47% 18%;
+    --muted: 210 20% 95%;
+    --muted-foreground: 215 16% 45%;
+    --accent: 152 40% 94%;
+    --accent-foreground: 152 60% 25%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 20% 89%;
+    --input: 214 20% 86%;
+    --ring: 152 57% 36%;
+    --radius: 0.9rem;
+  }
+
+  .dark {
+    --background: 222 25% 8%;
+    --foreground: 210 20% 96%;
+    --card: 222 22% 12%;
+    --card-foreground: 210 20% 96%;
+    --popover: 222 22% 12%;
+    --popover-foreground: 210 20% 96%;
+    --primary: 152 55% 44%;
+    --primary-foreground: 222 30% 8%;
+    --secondary: 220 18% 18%;
+    --secondary-foreground: 210 20% 92%;
+    --muted: 220 18% 16%;
+    --muted-foreground: 215 16% 65%;
+    --accent: 152 30% 18%;
+    --accent-foreground: 152 70% 75%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 16% 22%;
+    --input: 220 16% 24%;
+    --ring: 152 55% 44%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* iPhone Safari safe-area 対応 */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}

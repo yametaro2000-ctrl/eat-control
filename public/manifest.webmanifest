@@ -1,0 +1,25 @@
+{
+  "name": "Meal Compass - AI食事・PFC・食費管理",
+  "short_name": "Meal Compass",
+  "description": "個人専用のAI食事管理・栄養管理・PFCバランス・ダイエット支援・食費管理アプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#16A34A",
+  "lang": "ja",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
