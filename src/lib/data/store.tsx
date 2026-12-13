@@ -568,17 +568,34 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
 
   const addFavoriteMeal = useCallback(
     async (fav: FavoriteMealRecord) => {
+      // 同名（＋同一分割数）のお気に入りが既に存在する場合は新規追加せず既存IDを上書き（重複防止）
+      const normalizedName = fav.name.trim().toLowerCase();
+      const existingBySameName = state.favorites.find(
+        (f) =>
+          f.id === fav.id ||
+          (f.name.trim().toLowerCase() === normalizedName &&
+            (f.batchServings ?? 1) === (fav.batchServings ?? 1))
+      );
+
+      const resolvedFav: FavoriteMealRecord = existingBySameName
+        ? {
+            ...fav,
+            id: existingBySameName.id,
+            usageCount: Math.max(existingBySameName.usageCount, fav.usageCount),
+          }
+        : fav;
+
       commitState((prev) => ({
         ...prev,
-        favorites: [fav, ...prev.favorites.filter((f) => f.id !== fav.id)],
+        favorites: [resolvedFav, ...prev.favorites.filter((f) => f.id !== resolvedFav.id)],
       }));
 
       const ctx = await getAuthedSupabase();
       if (ctx) {
-        await upsertFavoriteMealToSupabase(ctx.supabase, ctx.userId, fav);
+        await upsertFavoriteMealToSupabase(ctx.supabase, ctx.userId, resolvedFav);
       }
     },
-    [commitState, getAuthedSupabase]
+    [commitState, getAuthedSupabase, state.favorites]
   );
 
   const deleteFavoriteMeal = useCallback(

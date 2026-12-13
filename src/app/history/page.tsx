@@ -281,28 +281,47 @@ function HistoryInner() {
               <Button size="sm" variant="ghost" onClick={() => duplicateMeal(m.id, today)}>
                 <Copy className="h-3.5 w-3.5" /> 今日に複製・再登録
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() =>
-                  addFavoriteMeal({
-                    id: generateId("fav"),
-                    name: m.title,
-                    defaultMealType: m.mealType,
-                    storeName: m.storeName,
-                    costCategory: m.costCategory,
-                    itemsSnapshot: m.items,
-                    totalCaloriesKcal: cal,
-                    totalProteinG: m.totals.protein,
-                    totalFatG: m.totals.fat,
-                    totalCarbG: m.totals.carb,
-                    estimatedCostJpy: cost,
-                    usageCount: 1,
-                  })
-                }
-              >
-                <Star className="h-3.5 w-3.5" /> お気に入り
-              </Button>
+              {(() => {
+                const alreadyFav = state.favorites.some(
+                  (f) =>
+                    f.name.trim().toLowerCase() === m.title.trim().toLowerCase() &&
+                    (f.batchServings ?? 1) === (m.batchServings ?? 1)
+                );
+                return (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={alreadyFav}
+                    className={alreadyFav ? "text-amber-600 opacity-100" : ""}
+                    onClick={() =>
+                      addFavoriteMeal({
+                        id: generateId("fav"),
+                        name: m.title,
+                        defaultMealType: m.mealType,
+                        storeName: m.storeName,
+                        costCategory: m.costCategory,
+                        batchServings: m.batchServings,
+                        itemsSnapshot: m.items,
+                        totalCaloriesKcal: cal,
+                        totalProteinG: m.totals.protein,
+                        totalFatG: m.totals.fat,
+                        totalCarbG: m.totals.carb,
+                        totalFiberG: m.totals.fiber,
+                        totalSaltG: m.totals.salt,
+                        estimatedCostJpy: cost,
+                        usageCount: 1,
+                      })
+                    }
+                  >
+                    <Star
+                      className={`h-3.5 w-3.5 ${
+                        alreadyFav ? "fill-amber-500 text-amber-500" : ""
+                      }`}
+                    />
+                    {alreadyFav ? "お気に入り済み" : "お気に入り"}
+                  </Button>
+                );
+              })()}
               <Button
                 size="sm"
                 variant="ghost"

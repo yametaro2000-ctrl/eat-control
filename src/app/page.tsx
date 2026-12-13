@@ -332,8 +332,11 @@ export default function HomeDashboardPage() {
                 <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
                 お気に入りから1タップ記録（写真・入力不要）
               </CardTitle>
-              <Link href="/meals/new" className="text-xs text-primary font-medium hover:underline">
-                管理・編集
+              <Link
+                href="/meals/new?tab=favorites"
+                className="text-xs text-primary font-medium hover:underline"
+              >
+                管理・削除
               </Link>
             </div>
           </CardHeader>

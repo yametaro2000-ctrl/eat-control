@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useMemo, useRef, useState, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Camera,
   Upload,
@@ -74,8 +74,9 @@ interface StagedPhoto extends ProcessedImageResult {
   kind: "meal" | "package" | "nutrition_label" | "receipt" | "barcode";
 }
 
-export default function NewMealPage() {
+function NewMealInner() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const {
     state,
     isLocalPreviewMode,
@@ -92,7 +93,15 @@ export default function NewMealPage() {
   const galleryInputRef = useRef<HTMLInputElement>(null);
 
   const today = toTokyoDateString();
-  const [inputMode, setInputMode] = useState<InputMode>("photo");
+  const initialTab = searchParams.get("tab");
+  const [inputMode, setInputMode] = useState<InputMode>(
+    initialTab === "favorites" ||
+      initialTab === "text" ||
+      initialTab === "product" ||
+      initialTab === "past"
+      ? initialTab
+      : "photo"
+  );
 
   // 食事メタ情報
   const [mealDate, setMealDate] = useState<string>(today);
@@ -827,6 +836,19 @@ export default function NewMealPage() {
                   >
                     <Zap className="h-3.5 w-3.5" /> 1タップで記録
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2"
+                    aria-label={`${fav.name}をお気に入りから削除`}
+                    onClick={() => {
+                      deleteFavoriteMeal(fav.id);
+                      setInfoMsg(`「${fav.name}」をお気に入りから削除しました。`);
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> 削除
+                  </Button>
                 </div>
               </div>
             ))}
@@ -1248,12 +1270,16 @@ export default function NewMealPage() {
                     </Button>
                     <Button
                       type="button"
-                      size="icon"
+                      size="sm"
                       variant="ghost"
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/30 px-2"
                       aria-label="お気に入りを削除"
-                      onClick={() => deleteFavoriteMeal(fav.id)}
+                      onClick={() => {
+                        deleteFavoriteMeal(fav.id);
+                        setInfoMsg(`「${fav.name}」をお気に入りから削除しました。`);
+                      }}
                     >
-                      <Trash2 className="h-4 w-4 text-muted-foreground" />
+                      <Trash2 className="h-3.5 w-3.5" /> 削除
                     </Button>
                   </div>
                 </div>
@@ -1849,5 +1875,13 @@ export default function NewMealPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function NewMealPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-center text-sm">読み込み中...</div>}>
+      <NewMealInner />
+    </Suspense>
   );
 }
