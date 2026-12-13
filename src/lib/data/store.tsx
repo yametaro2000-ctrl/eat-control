@@ -674,7 +674,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const exportBackupJson = useCallback(() => {
     return JSON.stringify(
       {
-        app: "Meal Compass",
+        app: "食事管理くん",
         version: 1,
         exportedAt: new Date().toISOString(),
         data: state,
@@ -690,7 +690,7 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         const parsed = JSON.parse(jsonStr);
         const data = parsed?.data ?? parsed;
         if (!data?.profile || !Array.isArray(data?.meals)) {
-          return { ok: false, error: "Meal Compass のバックアップJSON形式ではありません。" };
+          return { ok: false, error: "食事管理くん のバックアップJSON形式ではありません。" };
         }
         commitState(() => data as AppDataState);
         return { ok: true };

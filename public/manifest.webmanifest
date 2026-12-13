@@ -1,6 +1,6 @@
 {
-  "name": "Meal Compass - AI食事・PFC・食費管理",
-  "short_name": "Meal Compass",
+  "name": "食事管理くん - AI食事・PFC・食費管理",
+  "short_name": "食事管理くん",
   "description": "個人専用のAI食事管理・栄養管理・PFCバランス・ダイエット支援・食費管理アプリ",
   "start_url": "/",
   "display": "standalone",

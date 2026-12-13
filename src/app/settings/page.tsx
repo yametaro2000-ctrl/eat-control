@@ -105,7 +105,7 @@ export default function SettingsPage() {
     const rows = matrices[sheetTitle];
     if (!rows) return;
     const csv = matrixToCsv(rows);
-    triggerCsvDownload(`meal-compass_${sheetTitle}_${toTokyoDateString()}.csv`, csv);
+    triggerCsvDownload(`食事管理くん_${sheetTitle}_${toTokyoDateString()}.csv`, csv);
   };
 
   // JSONバックアップ
@@ -115,7 +115,7 @@ export default function SettingsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `meal-compass-backup_${toTokyoDateString()}.json`;
+    a.download = `食事管理くん-backup_${toTokyoDateString()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     setStatusMessage("バックアップJSONをダウンロードしました。");

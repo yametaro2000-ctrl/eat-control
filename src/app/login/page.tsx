@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Compass, ShieldCheck, AlertCircle, LogIn } from "lucide-react";
+import { UtensilsCrossed, ShieldCheck, AlertCircle, LogIn } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, Button } from "@/components/ui/primitives";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { isLocalPreviewAllowed, isSupabaseConfigured } from "@/lib/supabase/config";
@@ -54,10 +54,10 @@ function LoginInner() {
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center space-y-3 pt-6">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow">
-            <Compass className="h-8 w-8" />
+            <UtensilsCrossed className="h-7 w-7" />
           </div>
           <div>
-            <CardTitle className="text-2xl font-bold">Meal Compass</CardTitle>
+            <CardTitle className="text-2xl font-bold">食事管理くん</CardTitle>
             <CardDescription className="mt-1">
               個人専用 AI食事管理・PFCバランス・ダイエット・食費管理
             </CardDescription>

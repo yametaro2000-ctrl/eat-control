@@ -12,14 +12,14 @@ const notoSansJp = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  title: "Meal Compass | 個人専用AI食事・PFC・ダイエット・食費管理",
+  title: "食事管理くん | 個人専用AI食事・PFC・ダイエット・食費管理",
   description:
-    "食事写真を撮るだけでAIが料理・食材・栄養成分・PFCバランス・食費を推定し、毎日の食事改善をサポートする個人専用Webアプリ",
+    "食事写真を撮るだけでAIが料理・食材・栄養成分・PFCバランス・食費を推定し、毎日の食事改善をサポートする個人専用Webアプリ「食事管理くん」",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Meal Compass",
+    title: "食事管理くん",
   },
 };
 

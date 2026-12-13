@@ -1,5 +1,5 @@
 -- ============================================================================
--- Meal Compass - Initial Database Schema (Supabase PostgreSQL + RLS)
+-- 食事管理くん - Initial Database Schema (Supabase PostgreSQL + RLS)
 -- Timezone: Asia/Tokyo | Currency: JPY | Energy: kcal | Weight: g / kg
 -- ============================================================================
 

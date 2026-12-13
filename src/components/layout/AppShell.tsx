@@ -13,7 +13,7 @@ import {
   Moon,
   Sun,
   WifiOff,
-  Compass,
+  UtensilsCrossed,
   FlaskConical,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -103,9 +103,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="max-w-5xl mx-auto h-14 px-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-base tracking-tight">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-              <Compass className="h-5 w-5" />
+              <UtensilsCrossed className="h-4 w-4" />
             </span>
-            <span>Meal Compass</span>
+            <span>食事管理くん</span>
           </Link>
 
           {/* PC向けトップナビ */}

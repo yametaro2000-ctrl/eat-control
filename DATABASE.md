@@ -1,4 +1,4 @@
-# Meal Compass データベース設計書
+# 食事管理くん データベース設計書
 
 SQLマイグレーション本体: [supabase/migrations/0001_initial_schema.sql](./supabase/migrations/0001_initial_schema.sql)  
 食品成分データ取り込みスクリプト: [scripts/import-food-composition.ts](./scripts/import-food-composition.ts)
