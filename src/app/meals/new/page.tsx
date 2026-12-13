@@ -326,7 +326,11 @@ export default function NewMealPage() {
         setCostSource(data.priceSource || "ai_estimate");
       }
       if (Array.isArray(data.items)) {
-        setItems(data.items);
+        const nextItems =
+          batchServings > 1
+            ? applyBatchServingsToItems(data.items, batchServings).perServingItems
+            : data.items;
+        setItems(nextItems);
       }
       setAiReasoning(data.reasoning || "");
       setAiConfidence(typeof data.confidence === "number" ? data.confidence : null);

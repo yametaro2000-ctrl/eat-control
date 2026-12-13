@@ -236,8 +236,8 @@ export async function analyzeMealWithGemini(params: {
   "items": [
     {
       "name": "白米（炊飯後）",
-      "itemKind": "ingredient",
-      "cookingState": "cooked",
+      "itemKind": "dish | ingredient | product | condiment | drink（必ずこの英語5択のいずれか）",
+      "cookingState": "raw | cooked | boiled | grilled | fried | dried | ready_to_eat（必ずこの英語7択のいずれか）",
       "cookingMethod": "炊飯",
       "estimatedWeightG": 180,
       "nutritionSourcePriority": 4,

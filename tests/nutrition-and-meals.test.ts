@@ -244,4 +244,42 @@ describe("栄養計算・食べ残し・不明値null保持・日付またぎ・
     expect(items[0].nutrients.officialCalories).toBeCloseTo(612, 2);
     expect(items[0].nutrients.saturatedFat).toBeNull(); // 不明値は0にならない
   });
+
+  it("AI出力でitemKindに日本語（調味料）やcookingStateにprocessedが返っても安全に正規化パースできる", () => {
+    const noisyAiPayload = {
+      dishTitle: "自宅のキムチ鍋（食材パッケージ）",
+      costCategory: "スーパー",
+      confidence: 88,
+      reasoning: "もやし・カット野菜・鍋つゆパックを認識",
+      items: [
+        {
+          name: "キムチ鍋つゆストレート",
+          itemKind: "調味料",
+          cookingState: "processed",
+          estimatedWeightG: 750,
+          nutritionSourcePriority: 2,
+          nutritionSourceLabel: "商品パッケージ情報",
+          nutrientsForThisPortion: {
+            officialCalories: "135kcal",
+            protein: 8.2,
+            fat: 2.1,
+            carb: 20.5,
+            sugar: null,
+            fiber: null,
+            salt: 14.2,
+            saturatedFat: null,
+          },
+          estimatedPriceJpy: 298,
+        },
+      ],
+    };
+
+    const validated = AiMealAnalysisResultSchema.parse(noisyAiPayload);
+    expect(validated.costCategory).toBe("supermarket");
+    expect(validated.confidence).toBeCloseTo(0.88, 4);
+    expect(validated.items[0].itemKind).toBe("condiment");
+    expect(validated.items[0].cookingState).toBe("ready_to_eat");
+    expect(validated.items[0].nutrientsForThisPortion.officialCalories).toBe(135);
+    expect(validated.items[0].nutrientsForThisPortion.saturatedFat).toBeNull();
+  });
 });
