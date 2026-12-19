@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_JP } from "next/font/google";
 import "./globals.css";
 import { AppStoreProvider } from "@/lib/data/store";
+import { NutritionChatProvider } from "@/components/chat/NutritionChatProvider";
 import { AppShell } from "@/components/layout/AppShell";
 
 const notoSansJp = Noto_Sans_JP({
@@ -38,7 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ja" suppressHydrationWarning className={notoSansJp.variable}>
       <body className="min-h-screen font-sans bg-background text-foreground">
         <AppStoreProvider>
-          <AppShell>{children}</AppShell>
+          <NutritionChatProvider>
+            <AppShell>{children}</AppShell>
+          </NutritionChatProvider>
         </AppStoreProvider>
       </body>
     </html>

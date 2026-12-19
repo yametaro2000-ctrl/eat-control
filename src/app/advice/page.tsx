@@ -11,6 +11,7 @@ import {
   Store,
   Utensils,
   ShieldAlert,
+  MessageCircleQuestion,
 } from "lucide-react";
 import {
   Badge,
@@ -22,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/primitives";
 import { useAppStore } from "@/lib/data/store";
+import { useNutritionChat } from "@/components/chat/NutritionChatProvider";
 import { toTokyoDateString } from "@/lib/domain/date-utils";
 import {
   BASELINE_MEAL_CANDIDATES,
@@ -59,6 +61,7 @@ const PATTERN_META = {
 export default function AdvicePage() {
   const router = useRouter();
   const { state, isLocalPreviewMode, addMeal, recordApiUsage } = useAppStore();
+  const { openChat } = useNutritionChat();
 
   const today = toTokyoDateString();
   const [filters, setFilters] = useState<AdviceFilterKey[]>([]);
@@ -232,17 +235,26 @@ export default function AdvicePage() {
             残りカロリーと残りPFCをプログラム再計算し、アレルギー最優先除外のうえでランキングします
           </p>
         </div>
-        <Button onClick={handleGenerateAiAdvice} disabled={loadingAi}>
-          {loadingAi ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" /> AI提案を生成中...
-            </>
-          ) : (
-            <>
-              <Sparkles className="h-4 w-4" /> AIで最新提案を作成
-            </>
-          )}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => openChat({ date: today })}
+          >
+            <MessageCircleQuestion className="h-4 w-4" /> AIチャットで質問する
+          </Button>
+          <Button onClick={handleGenerateAiAdvice} disabled={loadingAi}>
+            {loadingAi ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> AI提案を生成中...
+              </>
+            ) : (
+              <>
+                <Sparkles className="h-4 w-4" /> AIで最新提案を作成
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       {/* 現在の残りカロリー・残りPFCサマリー */}

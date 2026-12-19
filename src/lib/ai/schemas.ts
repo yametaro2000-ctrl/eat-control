@@ -306,3 +306,15 @@ export const AiReportReviewSchema = z.object({
 });
 
 export type AiReportReview = z.infer<typeof AiReportReviewSchema>;
+
+export const AiNutritionChatResponseSchema = z.object({
+  reply: z.string().min(1),
+  suggestedFollowUps: z
+    .preprocess(
+      (val) => (Array.isArray(val) ? val.filter((v) => typeof v === "string").slice(0, 3) : []),
+      z.array(z.string()).max(3)
+    )
+    .default([]),
+});
+
+export type AiNutritionChatResponse = z.infer<typeof AiNutritionChatResponseSchema>;

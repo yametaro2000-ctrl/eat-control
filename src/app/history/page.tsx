@@ -19,6 +19,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Utensils,
+  MessageCircleQuestion,
 } from "lucide-react";
 import {
   Badge,
@@ -31,6 +32,7 @@ import {
   Label,
 } from "@/components/ui/primitives";
 import { useAppStore } from "@/lib/data/store";
+import { useNutritionChat } from "@/components/chat/NutritionChatProvider";
 import {
   formatJapaneseDate,
   formatTokyoTime,
@@ -64,6 +66,7 @@ function HistoryInner() {
     setDailyLogStatus,
     addFavoriteMeal,
   } = useAppStore();
+  const { openChat } = useNutritionChat();
 
   const today = toTokyoDateString();
   const initialDate = searchParams.get("date") || today;
@@ -486,26 +489,38 @@ function HistoryInner() {
             <CardHeader className="pb-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle>{formatJapaneseDate(selectedDate)}</CardTitle>
-                {selectedDayMeals.length === 0 && (
-                  <Button
-                    size="sm"
-                    variant={selectedDayStatus === "explicit_no_meal" ? "default" : "outline"}
-                    onClick={() =>
-                      setDailyLogStatus(
-                        selectedDate,
-                        selectedDayStatus === "explicit_no_meal"
-                          ? "unrecorded"
-                          : "explicit_no_meal",
-                        "明示的に食事なしとして記録"
-                      )
-                    }
-                  >
-                    <Ban className="h-3.5 w-3.5" />
-                    {selectedDayStatus === "explicit_no_meal"
-                      ? "明示的「食事なし」解除"
-                      : "この日は「食事なし」と明示記録"}
-                  </Button>
-                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {selectedDayMeals.length > 0 && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => openChat({ date: selectedDate })}
+                    >
+                      <MessageCircleQuestion className="h-3.5 w-3.5" /> この日の栄養をAIに質問
+                    </Button>
+                  )}
+                  {selectedDayMeals.length === 0 && (
+                    <Button
+                      size="sm"
+                      variant={selectedDayStatus === "explicit_no_meal" ? "default" : "outline"}
+                      onClick={() =>
+                        setDailyLogStatus(
+                          selectedDate,
+                          selectedDayStatus === "explicit_no_meal"
+                            ? "unrecorded"
+                            : "explicit_no_meal",
+                          "明示的に食事なしとして記録"
+                        )
+                      }
+                    >
+                      <Ban className="h-3.5 w-3.5" />
+                      {selectedDayStatus === "explicit_no_meal"
+                        ? "明示的「食事なし」解除"
+                        : "この日は「食事なし」と明示記録"}
+                    </Button>
+                  )}
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-3">

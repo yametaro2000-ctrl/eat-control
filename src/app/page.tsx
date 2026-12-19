@@ -15,6 +15,7 @@ import {
   Info,
   Star,
   Zap,
+  MessageCircleQuestion,
 } from "lucide-react";
 import {
   Badge,
@@ -45,7 +46,9 @@ import { formatYen, generateId } from "@/lib/utils";
 import { PfcDashboardCard } from "@/components/dashboard/PfcDashboardCard";
 import { AllNutrientsDialog } from "@/components/dashboard/AllNutrientsDialog";
 import { QuickWeightModal } from "@/components/dashboard/QuickWeightModal";
-import type { FavoriteMealRecord, MealType } from "@/types/domain";
+import { useNutritionChat } from "@/components/chat/NutritionChatProvider";
+import { getNutrientContributors } from "@/lib/domain/nutrition-chat";
+import type { FavoriteMealRecord, MealType, NutrientKey } from "@/types/domain";
 
 const MEAL_TYPE_GROUPS: Array<{ type: MealType; label: string }> = [
   { type: "breakfast", label: "朝食" },
@@ -59,6 +62,7 @@ const MEAL_TYPE_GROUPS: Array<{ type: MealType; label: string }> = [
 
 export default function HomeDashboardPage() {
   const { state, isLoading, addMeal, addFavoriteMeal } = useAppStore();
+  const { openChat, openChatForNutrient } = useNutritionChat();
   const [showAllNutrients, setShowAllNutrients] = useState(false);
   const [showWeightModal, setShowWeightModal] = useState(false);
   const [quickRecordedBanner, setQuickRecordedBanner] = useState<string | null>(null);
@@ -163,7 +167,15 @@ export default function HomeDashboardPage() {
   const strokeDashoffset = circumference - (calPct / 100) * circumference;
 
   // 主要栄養バランスバー6項目
-  const mainNutrientBars = [
+  const mainNutrientBars: Array<{
+    key: NutrientKey;
+    label: string;
+    unit: string;
+    actual: number | null;
+    targetVal: number;
+    isLimit: boolean;
+    colorClass: string;
+  }> = [
     {
       key: "protein",
       label: "たんぱく質",
@@ -483,11 +495,26 @@ export default function HomeDashboardPage() {
             const diff = item.targetVal - actualVal;
             const rule = target.nutrientRules[item.key];
             const evalRes = rule ? evaluateNutrientIntake(rule, item.actual) : null;
+            const isExcess =
+              evalRes?.status === "over_limit" ||
+              (evalRes?.status === "caution" && item.isLimit);
+            const isLow =
+              evalRes?.status === "low" ||
+              (evalRes?.status === "caution" && !item.isLimit);
+            const topContributors =
+              isExcess && todayMeals.length > 0
+                ? getNutrientContributors(todayMeals, item.key).byItem.slice(0, 2)
+                : [];
+            const askLabel = isExcess
+              ? "原因・控え方を質問"
+              : isLow
+              ? "何を食べたらいい？"
+              : "AIに質問";
 
             return (
               <div key={item.key} className="space-y-1">
-                <div className="flex items-center justify-between text-xs gap-2">
-                  <div className="flex items-center gap-1.5">
+                <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="font-semibold">{item.label}</span>
                     {evalRes && (
                       <Badge
@@ -505,12 +532,35 @@ export default function HomeDashboardPage() {
                       </Badge>
                     )}
                   </div>
-                  <span className="font-medium">
-                    {item.actual === null ? "未確認" : `${formatOneDecimal(actualVal)}${item.unit}`}
-                    {" / "}
-                    {formatOneDecimal(item.targetVal)}
-                    {item.unit} ({Math.round(pct)}%)
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium">
+                      {item.actual === null ? "未確認" : `${formatOneDecimal(actualVal)}${item.unit}`}
+                      {" / "}
+                      {formatOneDecimal(item.targetVal)}
+                      {item.unit} ({Math.round(pct)}%)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openChatForNutrient({
+                          nutrientKey: item.key,
+                          date: today,
+                          dateLabel: "今日",
+                          autoSend: true,
+                        })
+                      }
+                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold border transition ${
+                        isExcess
+                          ? "border-red-300 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300"
+                          : isLow
+                          ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
+                          : "border-border bg-secondary/50 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      <MessageCircleQuestion className="h-3 w-3" />
+                      {askLabel}
+                    </button>
+                  </div>
                 </div>
                 <ProgressBar
                   value={pct}
@@ -518,7 +568,7 @@ export default function HomeDashboardPage() {
                     item.isLimit && diff < 0 ? "bg-red-600" : item.colorClass
                   }
                 />
-                <div className="flex justify-between text-[11px] text-muted-foreground">
+                <div className="flex justify-between gap-2 text-[11px] text-muted-foreground">
                   <span>
                     {diff < 0
                       ? `超過 +${formatOneDecimal(-diff)}${item.unit}`
@@ -526,6 +576,31 @@ export default function HomeDashboardPage() {
                   </span>
                   <span>{hasEstimatedToday ? "推定値含む" : "確定値"}</span>
                 </div>
+                {topContributors.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openChatForNutrient({
+                        nutrientKey: item.key,
+                        date: today,
+                        dateLabel: "今日",
+                        autoSend: true,
+                      })
+                    }
+                    className="w-full text-left rounded-lg bg-red-50/70 dark:bg-red-950/30 border border-red-200/70 dark:border-red-900/60 px-2.5 py-1.5 text-[11px] text-red-800 dark:text-red-200 hover:bg-red-100/70 transition flex items-center justify-between gap-2"
+                  >
+                    <span className="truncate">
+                      主な要因：
+                      {topContributors
+                        .map(
+                          (c) =>
+                            `${c.mealTitle}「${c.itemName}」${formatOneDecimal(c.value)}${item.unit}`
+                        )
+                        .join(" ／ ")}
+                    </span>
+                    <span className="shrink-0 font-semibold underline">詳しく質問</span>
+                  </button>
+                )}
               </div>
             );
           })}
@@ -535,15 +610,24 @@ export default function HomeDashboardPage() {
       {/* AIアドバイス＆次の食事提案プレビュー */}
       <Card className="border-primary/25">
         <CardHeader className="pb-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <CardTitle className="flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-primary" /> AI食事アドバイス・次の1食
             </CardTitle>
-            <Link href="/advice">
-              <Button variant="outline" size="sm">
-                詳しく提案を見る <ChevronRight className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-1.5">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => openChat({ date: today })}
+              >
+                <MessageCircleQuestion className="h-3.5 w-3.5" /> チャットで質問
               </Button>
-            </Link>
+              <Link href="/advice">
+                <Button variant="outline" size="sm">
+                  詳しく提案を見る <ChevronRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-3 text-xs">
@@ -751,6 +835,8 @@ export default function HomeDashboardPage() {
         onClose={() => setShowAllNutrients(false)}
         totals={todayTotals}
         target={target}
+        meals={todayMeals}
+        targetDate={today}
       />
       <QuickWeightModal open={showWeightModal} onClose={() => setShowWeightModal(false)} />
     </div>

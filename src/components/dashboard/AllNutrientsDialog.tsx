@@ -1,11 +1,22 @@
 "use client";
 
 import React from "react";
-import { X, AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { X, AlertCircle, CheckCircle2, Info, MessageCircleQuestion } from "lucide-react";
 import { Badge, Button } from "@/components/ui/primitives";
 import { evaluateNutrientIntake } from "@/lib/domain/nutrition";
+import {
+  getNutrientContributors,
+  NUTRIENT_KEY_TO_VALUE_FIELD,
+} from "@/lib/domain/nutrition-chat";
 import { formatOneDecimal } from "@/lib/domain/pfc";
-import type { NutrientBasisKind, NutrientValues, NutritionTarget } from "@/types/domain";
+import { useNutritionChat } from "@/components/chat/NutritionChatProvider";
+import type {
+  MealRecord,
+  NutrientBasisKind,
+  NutrientKey,
+  NutrientValues,
+  NutritionTarget,
+} from "@/types/domain";
 
 const BASIS_LABELS: Record<NutrientBasisKind, string> = {
   RDA: "推奨量",
@@ -17,48 +28,35 @@ const BASIS_LABELS: Record<NutrientBasisKind, string> = {
   NONE: "公的基準なし",
 };
 
-const KEY_TO_VALUE_FIELD: Record<string, keyof NutrientValues> = {
-  calories: "officialCalories",
-  protein: "protein",
-  fat: "fat",
-  carb: "carb",
-  sugar: "sugar",
-  fiber: "fiber",
-  salt: "salt",
-  saturatedFat: "saturatedFat",
-  calcium: "calcium",
-  iron: "iron",
-  zinc: "zinc",
-  magnesium: "magnesium",
-  potassium: "potassium",
-  vitaminA: "vitaminA",
-  vitaminB1: "vitaminB1",
-  vitaminB2: "vitaminB2",
-  vitaminB6: "vitaminB6",
-  vitaminB12: "vitaminB12",
-  vitaminC: "vitaminC",
-  vitaminD: "vitaminD",
-  vitaminE: "vitaminE",
-  folate: "folate",
-  cholesterol: "cholesterol",
-  water: "water",
-  alcohol: "alcohol",
-};
-
 export function AllNutrientsDialog({
   open,
   onClose,
   totals,
   target,
+  meals = [],
+  targetDate,
 }: {
   open: boolean;
   onClose: () => void;
   totals: NutrientValues;
   target: NutritionTarget;
+  meals?: MealRecord[];
+  targetDate?: string;
 }) {
+  const { openChatForNutrient } = useNutritionChat();
+
   if (!open) return null;
 
   const rules = Object.values(target.nutrientRules);
+
+  const handleAskNutrient = (key: NutrientKey) => {
+    onClose();
+    openChatForNutrient({
+      nutrientKey: key,
+      date: targetDate,
+      autoSend: true,
+    });
+  };
 
   return (
     <div
@@ -89,9 +87,20 @@ export function AllNutrientsDialog({
           </div>
 
           {rules.map((rule) => {
-            const field = KEY_TO_VALUE_FIELD[rule.key];
+            const field = NUTRIENT_KEY_TO_VALUE_FIELD[rule.key];
             const val = field ? totals[field] : null;
             const evalRes = evaluateNutrientIntake(rule, val);
+            const isExcess =
+              evalRes.status === "over_limit" ||
+              (evalRes.status === "caution" && rule.basisKind === "LIMIT");
+            const isLow =
+              evalRes.status === "low" ||
+              (evalRes.status === "caution" && rule.basisKind !== "LIMIT");
+
+            const topContributors =
+              isExcess && meals.length > 0
+                ? getNutrientContributors(meals, rule.key).byItem.slice(0, 2)
+                : [];
 
             const targetText =
               rule.basisKind === "NONE"
@@ -104,12 +113,18 @@ export function AllNutrientsDialog({
                 ? `${rule.targetValue}${rule.unit}`
                 : "—";
 
+            const askButtonLabel = isExcess
+              ? "原因・控え方を質問"
+              : isLow
+              ? "何を食べたらいい？"
+              : "AIに質問";
+
             return (
               <div
                 key={rule.key}
                 className="rounded-xl border p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
               >
-                <div>
+                <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-sm font-semibold">{rule.label}</span>
                     <Badge variant={rule.basisKind === "LIMIT" ? "orange" : "secondary"}>
@@ -126,9 +141,20 @@ export function AllNutrientsDialog({
                     基準: {targetText}
                     {rule.note ? ` ／ ${rule.note}` : ""}
                   </div>
+                  {topContributors.length > 0 && (
+                    <div className="text-[11px] text-red-700 dark:text-red-300 mt-1">
+                      主な要因：
+                      {topContributors
+                        .map(
+                          (c) =>
+                            `${c.mealTitle}（${c.itemName} ${formatOneDecimal(c.value)}${rule.unit}）`
+                        )
+                        .join("・")}
+                    </div>
+                  )}
                 </div>
 
-                <div className="flex items-center justify-between sm:justify-end gap-3">
+                <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 flex-wrap">
                   <div className="text-right">
                     <div className="text-sm font-bold">
                       {val === null ? "未確認" : `${formatOneDecimal(val)} ${rule.unit}`}
@@ -151,6 +177,16 @@ export function AllNutrientsDialog({
                     )}
                     {evalRes.label}
                   </Badge>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={isExcess || isLow ? "default" : "outline"}
+                    onClick={() => handleAskNutrient(rule.key)}
+                    className="h-7 px-2.5 text-[11px]"
+                  >
+                    <MessageCircleQuestion className="h-3.5 w-3.5" />
+                    {askButtonLabel}
+                  </Button>
                 </div>
               </div>
             );

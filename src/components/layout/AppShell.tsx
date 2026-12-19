@@ -15,9 +15,11 @@ import {
   WifiOff,
   UtensilsCrossed,
   FlaskConical,
+  MessageCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/lib/data/store";
+import { useNutritionChat } from "@/components/chat/NutritionChatProvider";
 
 const NAV_ITEMS = [
   { href: "/", label: "ホーム", icon: Home },
@@ -30,6 +32,7 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { isLocalPreviewMode, isOnline, state, loadVerificationSample } = useAppStore();
+  const { isOpen: isChatOpen, openChat } = useNutritionChat();
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
@@ -137,6 +140,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-1.5">
             <button
               type="button"
+              onClick={() => openChat()}
+              aria-label="AI栄養相談チャットを開く"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary px-3 text-xs font-semibold transition"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span className="hidden sm:inline">AIに質問</span>
+            </button>
+            <button
+              type="button"
               onClick={toggleDarkMode}
               aria-label="ダークモード切替"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-secondary text-muted-foreground transition"
@@ -163,6 +175,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-4 pb-24 md:pb-10">
         {children}
       </main>
+
+      {/* フローティングAI栄養相談ボタン */}
+      {!isChatOpen && (
+        <button
+          type="button"
+          onClick={() => openChat()}
+          aria-label="AI栄養相談チャットを開く"
+          className="fixed bottom-20 md:bottom-6 right-4 z-30 inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground px-4 py-2.5 text-xs font-bold shadow-lg hover:opacity-95 active:scale-95 transition ring-2 ring-background"
+        >
+          <MessageCircle className="h-4 w-4" />
+          <span>栄養をAIに質問</span>
+        </button>
+      )}
 
       {/* スマートフォン下部固定ナビゲーション（5項目：中央が大きな＋食事登録） */}
       <nav

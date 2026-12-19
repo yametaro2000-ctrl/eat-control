@@ -21,6 +21,7 @@ import {
   CopyCheck,
   UtensilsCrossed,
   Zap,
+  MessageCircleQuestion,
 } from "lucide-react";
 import {
   Badge,
@@ -36,6 +37,7 @@ import {
   Textarea,
 } from "@/components/ui/primitives";
 import { useAppStore } from "@/lib/data/store";
+import { useNutritionChat } from "@/components/chat/NutritionChatProvider";
 import { compressAndStripExif, type ProcessedImageResult } from "@/lib/security/image-processor";
 import {
   createEmptyNutrients,
@@ -88,6 +90,7 @@ function NewMealInner() {
     updateProfile,
     recordApiUsage,
   } = useAppStore();
+  const { openChat } = useNutritionChat();
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const galleryInputRef = useRef<HTMLInputElement>(null);
@@ -1639,10 +1642,41 @@ function NewMealInner() {
       {items.length > 0 && (
         <Card className="border-primary/30">
           <CardHeader className="pb-2">
-            <CardTitle>食事前シミュレーション（この内容を食べた場合の変化）</CardTitle>
-            <CardDescription>
-              分量を変えるとリアルタイムで変化します。保存ボタンを押すまで正式記録には反映されません。
-            </CardDescription>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <CardTitle>食事前シミュレーション（この内容を食べた場合の変化）</CardTitle>
+                <CardDescription>
+                  分量を変えるとリアルタイムで変化します。保存ボタンを押すまで正式記録には反映されません。
+                </CardDescription>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  openChat({
+                    date: mealDate,
+                    draftItems: items,
+                    draftTitle: title.trim() || items[0]?.name || "入力中の食事",
+                    focusNutrientKey:
+                      (preMealSim.rows.find(
+                        (r) => r.key === "salt" && r.remaining !== null && r.remaining < 0
+                      )
+                        ? "salt"
+                        : preMealSim.rows.find(
+                            (r) => r.key === "fat" && r.remaining !== null && r.remaining < 0
+                          )
+                        ? "fat"
+                        : null),
+                    initialQuestion:
+                      "この入力中の食事を追加した場合、食塩相当量や脂質など上限を超えそうな食材や、不足しそうな栄養素を補う工夫を教えてください。",
+                    autoSend: true,
+                  })
+                }
+              >
+                <MessageCircleQuestion className="h-3.5 w-3.5" /> この食事をAIに相談
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="overflow-x-auto">
